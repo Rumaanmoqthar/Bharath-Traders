@@ -1,0 +1,163 @@
+# Bharath Traders: Project Progress & Context
+
+> Read this first when picking the project up on a new machine.
+> Last updated: 22 Oct 2026
+
+## 1. Goal
+
+Build a website for **Bharath Traders**, a cement, steel and hardware dealer in Konanur (Hassan district, Karnataka), plus an **owner dashboard**.
+
+- **Public site:** customers browse products, see whether each one is available, and send a quotation request or order on **WhatsApp**. Customers never pay on the site.
+- **Owner dashboard (`/admin`):** the owner marks products available or not available, replies to quotations and queries, manages public reviews, and edits shop info and offers.
+- **Stack:** Next.js 16 (App Router) · React 19 · Tailwind CSS 4. Planned: Supabase (database, auth, images) and Vercel (hosting).
+
+The full plan is in `Bharath_Traders_Website_Roadmap.pdf` (kept outside the repo in `~/Desktop/BharathTradersWorkFiles/`).
+
+## 2. Client requirements (from the owner meeting, Oct 2026)
+
+These **override** the original roadmap wherever they differ:
+
+| Topic | Decision |
+|---|---|
+| Product prices | **Not shown.** Only a category-level **"Price starts from"** (e.g. "Pipes start from ₹120 / length"). |
+| Stock | **Not shown.** Each product shows only **Available / Not available**, toggled from the dashboard. |
+| Ordering | WhatsApp quotation request ("Get quote on WhatsApp"); unavailable items get "Notify me when available". |
+| Dashboard features | Availability toggle, **reply to quotations & queries**, **public reviews**, shop info / offers. |
+| Theme | **Blue, white and black.** No yellow/amber, no big hero banner (an amber hero was tried and rejected). |
+| Achievements | Separate section for the owner's awards, trophies and certificates from brands. |
+
+## 3. How to run
+
+```bash
+npm install
+npm run dev        # http://localhost:3000
+npm run lint
+npm run build
+```
+
+Note: `AGENTS.md` warns that Next.js 16 has breaking changes. Check `node_modules/next/dist/docs/` before using any Next.js API.
+
+## 4. What's been done
+
+### Initial commits (before Oct 2026)
+- Next.js app scaffold; `Header`, `AnnouncementBanner`, `ProductCatalog` with sample data.
+
+### Oct 2026: clean-up, redesign, new requirements
+- **Shop config in one place:** `lib/shop.js` (name, WhatsApp, phone, maps, hours, delivery, offers). Every component reads from it, so there are no hard-coded numbers anywhere else.
+- **WhatsApp helpers:** `lib/whatsapp.js` (`waLink`, `generalEnquiry`, `productMessage`, `availabilityMessage`). Messages are fully URL-encoded.
+- **Product data:** `lib/products.js`. Flat array with stable `id`s and an `available` flag. `CATEGORIES` holds each category's `startingPrice` and `unit`.
+- **Header:** compact single row. Call and WhatsApp are always visible on phones (icon buttons), with no hamburger menu. Directions shows on tablet and desktop.
+- **Offer banner:** blue strip. Values come from `SHOP`.
+- **Catalogue:**
+  - Category sidebar (sticky on desktop, horizontal chips on phones) with icons and counts.
+  - "Price starts from" strip per category, with a "Get exact quote" link.
+  - Brand chips worked out from the data.
+  - Search covers **all** categories; empty-state message with a WhatsApp button.
+  - Product cards with an **Available / Not available** badge and no prices.
+  - Hidden scrollbars, accessible labels, no horizontal scroll at 375px.
+- **Footer:** hours, phone, directions, WhatsApp.
+- **Shared icons:** `app/components/Icons.js`, including an icon per category used as the image fallback.
+- `.claude/launch.json` lets Claude Code's preview start the dev server.
+
+## 5. Shop information collected
+
+Collected using `Bharath_Traders_Information_Collection_Form.pdf`. The full answers, including phone numbers, email and GSTIN, are in **`Shop_Info_Answers.md`** in `~/Desktop/BharathTradersWorkFiles/`. They're deliberately **kept out of this public repo**. Copy that folder to the new machine.
+
+| Part | Status |
+|---|---|
+| A · Basic details | ✅ Done |
+| A · Timings | ✅ Done: Mon–Sat 8:00 AM – 7:30 PM, Sunday closed, open through lunch (staff rotate), closed on major festivals |
+| A · About the shop | ✅ Done: founder story drafted (owner to approve), USPs, customers, languages, delivery towns |
+| A · Online presence | ✅ Done: no social pages, logo or domain yet (all to be created) |
+| B · Delivery | ⏳ **Next**: deliver?, vehicles, free-delivery rule, charges, same-day, minimum order |
+| B · Payment & credit | ⬜ To ask |
+| B · Pricing policy | ⬜ To ask |
+| B · After-sales | ⬜ To ask |
+| C · Website requirements | ⬜ To ask (partly answered by the meeting above) |
+| D · Product details (20 category sheets) | ⬜ To ask |
+| E · Unclear items / duplicates | ⬜ To ask |
+| F · Photos & documents checklist | ⬜ To ask |
+
+Open questions from Part A:
+- "Bannavara": Banavara near Arsikere, or a village near Kushalnagar?
+- "Mariyanagara": couldn't verify the spelling online.
+
+Public facts safe to use on the site:
+- **Name:** Bharath Traders · **Since 2011** (business started 2009; mention it in About)
+- **Owner:** KM Irfan Moqthar
+- **Address:** New F.R Road, Near Bus Stand, Konanur – 573 130, Arkalgud Taluk, Hassan District
+- **Landmark:** near Konanur Bus Stand and SBI Branch
+- **Map:** https://maps.app.goo.gl/5QJLTnTX5xsHdz4M8 (12.6282595, 76.053341)
+- **Delivery area:** Hassan, Mysuru and Kodagu districts (town list in `Shop_Info_Answers.md`)
+
+## 6. Roadmap: milestones & status
+
+Legend: ✅ done · 🟡 partly done · ⬜ not started · ✏️ changed by the new requirements
+
+### Phase 0: Foundation & clean-up
+| ID | Milestone | Status |
+|---|---|---|
+| M0.1 | Collect shop info, photos, product list | 🟡 Part A done; B–F, photos and product list pending |
+| M0.2 | GitHub repo, branch routine (`dev` → `main`), README | 🟡 Repo and `dev` branch done; README still default |
+| M0.3 | Shop config + WhatsApp helper, remove placeholders | 🟡 Helpers done; **`lib/shop.js` still has placeholder numbers**. Fill them from `Shop_Info_Answers.md`. |
+| M0.4 | Product data reshaped (ids, derived brands) | ✅ ✏️ Uses `available` + category starting price instead of product prices |
+
+### Phase 1: Complete the landing page
+| ID | Milestone | Status |
+|---|---|---|
+| M1.1 | Why-us, Brands sections | ⬜ (✏️ hero dropped per client) |
+| M1.2 | About, Contact + map, Footer, floating WhatsApp | 🟡 Footer done; About story drafted; map, contact and floating button pending |
+| M1.2b | **Achievements section** (awards, trophies, certificates) | ⬜ New. Needs photos + brand, title and year |
+| M1.3 | Product images with fallback | 🟡 Category-icon fallback done; real photos pending |
+| M1.4 | Product details modal | ⬜ |
+| M1.5 | SEO, Open Graph, sitemap, JSON-LD | ⬜ |
+
+### Phase 2: WhatsApp ordering
+| ID | Milestone | Status |
+|---|---|---|
+| M2.1 | Single-product WhatsApp message | ✅ ✏️ Quotation request, no price |
+| M2.2 | Enquiry cart → multi-item WhatsApp message | ⬜ |
+| M2.3 | WhatsApp Business app set up with the owner | ⬜ |
+| M2.4 | (Optional) click tracking | ⬜ |
+
+### Phase 3: Database & backend (Supabase)
+| ID | Milestone | Status |
+|---|---|---|
+| M3.1–M3.5 | Project + env vars, tables (✏️ add `available`, `category.starting_price`, `quotations`, `queries`, `reviews`), RLS, owner account, seed data | ⬜ |
+
+### Phase 4: Connect site to live data
+| ID | Milestone | Status |
+|---|---|---|
+| M4.1–M4.4 | Supabase clients, home page reads DB, caching/revalidation, loading/empty/error states | ⬜ |
+
+### Phase 5: Owner dashboard
+| ID | Milestone | Status |
+|---|---|---|
+| M5.1 | Admin login + route protection | ⬜ |
+| M5.2 | ✏️ **Availability toggle table** (replaces the "quick price table") | ⬜ |
+| M5.3 | Add / edit / hide products | ⬜ |
+| M5.4 | Image upload from phone | ⬜ |
+| M5.5 | Categories (+ starting price), shop settings, banner | ⬜ |
+| M5.6 | ✏️ **Quotations & queries inbox with replies** | ⬜ |
+| M5.7 | ✏️ **Public reviews** (collect, moderate, show) | ⬜ |
+| M5.8 | Saves go live instantly | ⬜ |
+
+### Phases 6–8
+| Phase | Milestones | Status |
+|---|---|---|
+| 6 · QA | Functional, device, performance tests + owner UAT | ⬜ |
+| 7 · Go-live | Pre-flight, hosting, **domain (not bought yet)**, Google Business Profile link, monitoring, launch | ⬜ |
+| 8 · Maintain | Owner guide, account register, backups | ⬜ |
+
+## 7. Next steps (in order)
+
+1. Finish collecting info: **Part B · Delivery** → rest of Part B → C → D (products) → E → F.
+2. Put the real details into `lib/shop.js` (WhatsApp, phone, maps link, hours, delivery rules).
+3. Add About, Achievements, Contact + map and floating WhatsApp sections (Phase 1).
+4. Logo, social pages and domain: owner to arrange.
+5. Then Phase 2 (enquiry cart), then Supabase and the dashboard.
+
+## 8. Branches
+
+- `main`: stable.
+- `dev`: active work. Merge into `main` when a milestone passes its tests.

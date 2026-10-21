@@ -1,194 +1,267 @@
 "use client";
 
-import { useState } from 'react';
+import { useMemo, useState } from "react";
+import { PRODUCTS, CATEGORIES } from "@/lib/products";
+import { formatStartingPrice } from "@/lib/format";
+import { waLink, productMessage, availabilityMessage, generalEnquiry } from "@/lib/whatsapp";
+import { WhatsAppIcon, SearchIcon, CloseIcon, CategoryIcon } from "./Icons";
 
-// WhatsApp icon for product cards
-function WhatsAppIcon() {
-  return (
-    <svg className="w-5 h-5" fill="currentColor" viewBox="0 0 24 24">
-      <path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z" />
-    </svg>
-  );
+const countByCategory = Object.fromEntries(
+  CATEGORIES.map((c) => [c.name, PRODUCTS.filter((p) => p.category === c.name).length])
+);
+
+function matchesQuery(product, query) {
+  return [product.name, product.brand, product.spec, product.category]
+    .some((field) => field.toLowerCase().includes(query));
 }
 
-// Dummy product data organized by category and brand
-const productData = {
-  "Cement": [
-    { name: "ACC Suraksha Plus", brand: "ACC", spec: "50kg Bag • Portland Pozzolana Cement", price: "₹420" },
-    { name: "ACC Gold", brand: "ACC", spec: "50kg Bag • Premium Quality Cement", price: "₹460" },
-    { name: "JSW Concreel HD", brand: "JSW", spec: "50kg Bag • High Durability Cement", price: "₹430" },
-    { name: "Dalmia DSP Cement", brand: "Dalmia", spec: "50kg Bag • Composite Cement", price: "₹410" },
-    { name: "Suraksha Cement", brand: "Suraksha", spec: "50kg Bag • OPC 53 Grade", price: "₹390" },
-    { name: "Concrete Plus PPC", brand: "Concrete Plus", spec: "50kg Bag • Fly Ash Based", price: "₹380" },
-  ],
-  "Steel & TMT": [
-    { name: "Agni 12mm TMT Rebar", brand: "Agni", spec: "12mm • Fe-500D Grade", price: "Price on Request" },
-    { name: "Agni 10mm TMT Rebar", brand: "Agni", spec: "10mm • Fe-500D Grade", price: "Price on Request" },
-    { name: "Agni 8mm TMT Rebar", brand: "Agni", spec: "8mm • Fe-500D Grade", price: "Price on Request" },
-    { name: "Tiger 12mm TMT Bar", brand: "Tiger", spec: "12mm • Fe-550D Grade", price: "Price on Request" },
-    { name: "Tiger 16mm TMT Bar", brand: "Tiger", spec: "16mm • Fe-550D Grade", price: "Price on Request" },
-  ],
-  "Roofing Sheets": [
-    { name: "Swastik Color Coated Sheet", brand: "Swastik", spec: "0.45mm • Galvalume Steel", price: "₹85/sqft" },
-    { name: "Swastik Plain GI Sheet", brand: "Swastik", spec: "0.50mm • Galvanized Iron", price: "₹75/sqft" },
-    { name: "Everest Fibre Cement Sheet", brand: "Everest", spec: "6mm • Asbestos Free", price: "₹650/sheet" },
-    { name: "Jindal Aluminium Sheet", brand: "Jindal", spec: "0.71mm • Corrugated Profile", price: "₹95/sqft" },
-  ],
-  "Pipes & Fittings": [
-    { name: "Supreme UPVC Pipe 4\"", brand: "Supreme", spec: "4 inch • 6kg/cm² Pressure", price: "₹1,200" },
-    { name: "Astral CPVC Pipe 1\"", brand: "Astral", spec: "1 inch • Hot & Cold Water", price: "₹340" },
-    { name: "Finolex SWR Pipe 3\"", brand: "Finolex", spec: "3 inch • Soil Waste Rain", price: "₹580" },
-  ],
-  "Fabrication & Welding": [
-    { name: "Ador Welding Rod 6013", brand: "Ador", spec: "3.15mm • Mild Steel Electrode", price: "₹950/pack" },
-    { name: "D&H Secheron Electrode", brand: "D&H", spec: "2.5mm • General Purpose", price: "₹850/pack" },
-  ],
-  "Hardware & Locks": [
-    { name: "Godrej Nav-Tal 7 Lever Lock", brand: "Godrej", spec: "7 Lever • Hardened Shackle", price: "₹450" },
-    { name: "Harrison Door Lock", brand: "Harrison", spec: "4 Lever • Iron Body", price: "₹280" },
-    { name: "Stanley Measuring Tape 5m", brand: "Stanley", spec: "5 Metre • Powerlock", price: "₹350" },
-  ],
-};
-
-// Brand filters change based on the active category
-const brandFilters = {
-  "Cement": ["All", "ACC", "Suraksha", "Concrete Plus", "JSW", "Dalmia"],
-  "Steel & TMT": ["All", "Agni", "Tiger"],
-  "Roofing Sheets": ["All", "Swastik", "Everest", "Jindal"],
-  "Pipes & Fittings": ["All", "Supreme", "Astral", "Finolex"],
-  "Fabrication & Welding": ["All", "Ador", "D&H"],
-  "Hardware & Locks": ["All", "Godrej", "Harrison", "Stanley"],
-};
-
 export default function ProductCatalog() {
-  const [activeCategory, setActiveCategory] = useState('Cement');
-  const [activeBrand, setActiveBrand] = useState('All');
-  const [searchQuery, setSearchQuery] = useState('');
+  const [activeCategory, setActiveCategory] = useState(CATEGORIES[0].name);
+  const [activeBrand, setActiveBrand] = useState("All");
+  const [searchQuery, setSearchQuery] = useState("");
 
-  const categories = [
-    "Cement", "Steel & TMT", "Roofing Sheets", "Pipes & Fittings", "Fabrication & Welding", "Hardware & Locks"
-  ];
+  const query = searchQuery.trim().toLowerCase();
+  const isSearching = query.length > 0;
+  const category = CATEGORIES.find((c) => c.name === activeCategory);
 
-  // Filter products based on active category, brand, and search query
-  const products = (productData[activeCategory] || []).filter((product) => {
-    const matchesBrand = activeBrand === 'All' || product.brand === activeBrand;
-    const query = searchQuery.toLowerCase();
-    const matchesSearch = !query || 
-      product.name.toLowerCase().includes(query) || 
-      product.brand.toLowerCase().includes(query) || 
-      product.spec.toLowerCase().includes(query);
-    return matchesBrand && matchesSearch;
-  });
+  // Brand chips are derived from the data, so a new brand needs no extra edit.
+  const brands = useMemo(
+    () => ["All", ...new Set(PRODUCTS.filter((p) => p.category === activeCategory).map((p) => p.brand))],
+    [activeCategory]
+  );
+
+  // Searching looks across every category; otherwise filter by category + brand.
+  const products = isSearching
+    ? PRODUCTS.filter((p) => matchesQuery(p, query))
+    : PRODUCTS.filter(
+        (p) => p.category === activeCategory && (activeBrand === "All" || p.brand === activeBrand)
+      );
+
+  function selectCategory(name) {
+    setActiveCategory(name);
+    setActiveBrand("All");
+    setSearchQuery("");
+  }
 
   return (
-    <section id="product-catalog" className="max-w-7xl mx-auto px-4 py-8 flex flex-col md:flex-row gap-8">
-      
-      {/* 1. LEFT SIDEBAR: Main Categories */}
-      <aside className="w-full md:w-64 shrink-0">
-        <h3 className="text-lg font-bold text-slate-900 mb-4 hidden md:block">Categories</h3>
-        
-        {/* Mobile: Horizontal Scroll | Desktop: Vertical List */}
-        <div className="flex md:flex-col gap-2 overflow-x-auto pb-4 md:pb-0 scrollbar-hide">
-          {categories.map((category) => (
+    <section id="product-catalog" aria-labelledby="catalog-heading" className="max-w-7xl mx-auto px-4 sm:px-6 py-8 sm:py-10">
+      <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-6">
+        <h2 id="catalog-heading" className="text-2xl sm:text-3xl font-extrabold tracking-tight text-slate-900">
+          Our Products
+        </h2>
+
+        {/* Search — full width on phones, fixed width on larger screens */}
+        <div className="relative w-full sm:w-80">
+          <SearchIcon className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400 pointer-events-none" />
+          <label htmlFor="product-search" className="sr-only">Search all products</label>
+          <input
+            id="product-search"
+            type="search"
+            placeholder="Search cement, TMT, pipes…"
+            value={searchQuery}
+            onChange={(e) => setSearchQuery(e.target.value)}
+            className="w-full h-11 pl-9 pr-9 text-sm rounded-lg border border-slate-300 bg-white text-slate-900 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-blue-600 focus:border-blue-600 [&::-webkit-search-cancel-button]:hidden"
+          />
+          {isSearching && (
             <button
-              key={category}
-              onClick={() => {
-                setActiveCategory(category);
-                setActiveBrand('All');
-                setSearchQuery('');
-              }}
-              className={`whitespace-nowrap px-4 py-3 md:py-2 text-left rounded-lg font-medium transition-colors ${
-                activeCategory === category 
-                  ? 'bg-slate-900 text-white' 
-                  : 'bg-gray-100 text-gray-700 hover:bg-gray-200'
-              }`}
+              type="button"
+              onClick={() => setSearchQuery("")}
+              aria-label="Clear search"
+              className="absolute right-2 top-1/2 -translate-y-1/2 p-1.5 rounded-md text-slate-400 hover:text-slate-700 hover:bg-slate-100"
             >
-              {category}
+              <CloseIcon />
             </button>
-          ))}
+          )}
         </div>
-      </aside>
+      </div>
 
-      {/* 2. MAIN CONTENT: Brand Tabs + Search & Product Grid */}
-      <div className="flex-1 min-w-0">
-        
-        {/* Brand Tabs Row + Search Bar */}
-        {brandFilters[activeCategory] && (
-          <div className="flex items-center gap-4 mb-6 border-b border-gray-200 pb-4">
-            {/* Brand Tabs — scrollable, never wraps */}
-            <div className="flex gap-2 overflow-x-auto scrollbar-hide shrink min-w-0">
-              {brandFilters[activeCategory].map((brand) => (
-                <button
-                  key={brand}
-                  onClick={() => setActiveBrand(brand)}
-                  className={`whitespace-nowrap px-4 py-1.5 rounded-full text-sm font-semibold transition-colors ${
-                    activeBrand === brand
-                      ? 'bg-amber-100 text-amber-900 border border-amber-300'
-                      : 'bg-white text-gray-600 border border-gray-300 hover:bg-gray-50'
-                  }`}
-                >
-                  {brand}
-                </button>
-              ))}
+      <div className="flex flex-col md:flex-row gap-6 lg:gap-8">
+        {/* Categories: horizontal chips on phones, sticky sidebar on desktop */}
+        <aside className="md:w-64 shrink-0">
+          <nav aria-label="Product categories" className="md:sticky md:top-24">
+            <h3 className="hidden md:block text-lg font-bold text-slate-900 mb-3">Categories</h3>
+            <ul className="flex md:flex-col gap-2 overflow-x-auto scrollbar-hide -mx-4 px-4 md:mx-0 md:px-0 pb-1">
+              {CATEGORIES.map(({ name }) => {
+                const active = !isSearching && activeCategory === name;
+                return (
+                  <li key={name} className="shrink-0">
+                    <button
+                      type="button"
+                      onClick={() => selectCategory(name)}
+                      aria-current={active ? "true" : undefined}
+                      className={`w-full flex items-center gap-3 whitespace-nowrap rounded-lg px-3 py-2.5 text-sm font-semibold text-left transition-colors ${
+                        active
+                          ? "bg-slate-900 text-white"
+                          : "bg-slate-100 text-slate-700 hover:bg-slate-200"
+                      }`}
+                    >
+                      <CategoryIcon category={name} className={`w-5 h-5 shrink-0 ${active ? "text-blue-400" : "text-slate-400"}`} />
+                      <span className="flex-1">{name}</span>
+                      <span className={`hidden md:inline text-xs tabular-nums text-slate-400`}>
+                        {countByCategory[name]}
+                      </span>
+                    </button>
+                  </li>
+                );
+              })}
+            </ul>
+          </nav>
+        </aside>
+
+        <div className="flex-1 min-w-0">
+          {/* Category "price starts from" strip */}
+          {!isSearching && (
+            <div className="mb-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3 rounded-xl bg-blue-50 border border-blue-100 px-4 py-3">
+              <p className="text-sm text-slate-700">
+                <span className="font-bold text-slate-900">{category.name}</span> — price starts from{" "}
+                <span className="font-extrabold text-blue-700">{formatStartingPrice(category)}</span>
+              </p>
+              <a
+                href={waLink(`Hi, I'd like a quotation for ${category.name}.`)}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="text-sm font-bold text-blue-700 hover:text-blue-800 hover:underline"
+              >
+                Get exact quote →
+              </a>
             </div>
+          )}
 
-            {/* Search Bar — far right, wider */}
-            <div className="relative shrink-0 ml-auto w-64 sm:w-72 lg:w-80">
-              <svg className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
-              </svg>
-              <input
-                id="product-search"
-                type="text"
-                placeholder="Search products..."
-                value={searchQuery}
-                onChange={(e) => setSearchQuery(e.target.value)}
-                className="w-full pl-9 pr-3 py-1.5 text-sm border border-gray-300 rounded-lg bg-white text-slate-900 placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-slate-900 focus:border-transparent transition-shadow"
-              />
-            </div>
-          </div>
-        )}
-
-        {/* 3. PRODUCT GRID */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
-          {products.map((product, index) => (
-            <div key={index} className="bg-white border border-gray-200 rounded-xl overflow-hidden hover:shadow-lg transition-shadow">
-              <div className="h-48 bg-gray-100 flex items-center justify-center relative">
-                <span className="text-gray-400">Image</span>
-                {/* Brand Badge */}
-                <span className="absolute top-2 left-2 bg-white text-xs font-bold px-2 py-1 rounded shadow-sm text-slate-700">
-                  {product.brand}
-                </span>
-              </div>
-              <div className="p-4">
-                <h4 className="text-lg font-bold text-slate-900 mb-1">{product.name}</h4>
-                <p className="text-sm text-gray-500 mb-3">{product.spec}</p>
-                
-                <div className="flex items-center justify-between mt-4">
-                  <div>
-                    <span className="text-xs text-gray-500 block">
-                      {product.price === "Price on Request" ? "" : "Current Price"}
-                    </span>
-                    <span className={`font-extrabold ${product.price === "Price on Request" ? "text-sm text-amber-700" : "text-lg text-slate-900"}`}>
-                      {product.price}
-                    </span>
-                  </div>
-                  
-                  {/* WhatsApp Order Button */}
-                  <a 
-                    href={`https://wa.me/91XXXXXXXXXX?text=Hi, I want to check availability for ${encodeURIComponent(product.name)}`}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="flex items-center justify-center w-10 h-10 bg-[#25D366] text-white rounded-full hover:bg-[#20bd5a] transition-colors hover:shadow-md"
+          {/* Brand chips, or search summary while searching */}
+          <div className="flex items-center justify-between gap-4 mb-5 min-h-9">
+            {isSearching ? (
+              <p className="text-sm text-slate-600">
+                <span className="font-bold text-slate-900">{products.length}</span>{" "}
+                {products.length === 1 ? "result" : "results"} for “{searchQuery.trim()}” in all categories
+              </p>
+            ) : (
+              <div role="group" aria-label="Filter by brand" className="flex gap-2 overflow-x-auto scrollbar-hide -mx-4 px-4 sm:mx-0 sm:px-0">
+                {brands.map((brand) => (
+                  <button
+                    key={brand}
+                    type="button"
+                    onClick={() => setActiveBrand(brand)}
+                    aria-pressed={activeBrand === brand}
+                    className={`whitespace-nowrap h-9 px-4 rounded-full text-sm font-semibold border transition-colors ${
+                      activeBrand === brand
+                        ? "bg-blue-600 text-white border-blue-600"
+                        : "bg-white text-slate-600 border-slate-300 hover:border-slate-400 hover:text-slate-900"
+                    }`}
                   >
-                    <WhatsAppIcon />
-                  </a>
-                </div>
+                    {brand}
+                  </button>
+                ))}
               </div>
-            </div>
-          ))}
+            )}
+            {!isSearching && (
+              <p className="hidden sm:block shrink-0 text-sm text-slate-500">
+                {products.length} {products.length === 1 ? "item" : "items"}
+              </p>
+            )}
+          </div>
+
+          {products.length > 0 ? (
+            <ul className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-4 sm:gap-5">
+              {products.map((product) => (
+                <li key={product.id}>
+                  <ProductCard product={product} showCategory={isSearching} />
+                </li>
+              ))}
+            </ul>
+          ) : (
+            <EmptyState query={searchQuery.trim()} onClear={() => setSearchQuery("")} />
+          )}
         </div>
       </div>
     </section>
+  );
+}
+
+function ProductCard({ product, showCategory }) {
+  const { available } = product;
+  return (
+    <article className="h-full flex flex-col bg-white rounded-xl border border-slate-200 overflow-hidden transition-shadow hover:shadow-lg">
+      {/* Image placeholder: category icon until real photos are added */}
+      <div className="relative aspect-[4/3] bg-slate-100 grid place-items-center">
+        <CategoryIcon category={product.category} className={`w-14 h-14 ${available ? "text-slate-300" : "text-slate-200"}`} />
+        <span className="absolute top-3 left-3 rounded-md bg-white px-2 py-1 text-xs font-bold text-slate-800 shadow-sm">
+          {product.brand}
+        </span>
+        {showCategory && (
+          <span className="absolute top-3 right-3 rounded-md bg-slate-900/80 px-2 py-1 text-[11px] font-semibold text-white">
+            {product.category}
+          </span>
+        )}
+      </div>
+
+      <div className="flex-1 flex flex-col p-4">
+        <div className="flex items-start justify-between gap-3">
+          <h4 className={`font-bold leading-snug ${available ? "text-slate-900" : "text-slate-500"}`}>{product.name}</h4>
+          <AvailabilityBadge available={available} />
+        </div>
+        <p className="mt-1 text-sm text-slate-500">{product.spec}</p>
+
+        <div className="mt-auto pt-4">
+        <a
+          href={waLink(available ? productMessage(product) : availabilityMessage(product))}
+          target="_blank"
+          rel="noopener noreferrer"
+          aria-label={`${available ? "Request a quote for" : "Ask about availability of"} ${product.name} on WhatsApp`}
+          className={`w-full inline-flex items-center justify-center gap-2 h-10 rounded-lg text-sm font-bold transition-colors active:scale-[0.98] ${
+            available
+              ? "bg-[#25D366] text-white hover:bg-[#1ebe5d]"
+              : "border border-slate-300 text-slate-700 hover:bg-slate-50"
+          }`}
+        >
+          <WhatsAppIcon className={`w-4 h-4 ${available ? "" : "text-[#25D366]"}`} />
+          {available ? "Get quote on WhatsApp" : "Notify me when available"}
+        </a>
+        </div>
+      </div>
+    </article>
+  );
+}
+
+function AvailabilityBadge({ available }) {
+  return available ? (
+    <span className="shrink-0 inline-flex items-center gap-1.5 rounded-full bg-green-50 px-2 py-0.5 text-xs font-semibold text-green-700">
+      <span className="h-1.5 w-1.5 rounded-full bg-green-600" />
+      Available
+    </span>
+  ) : (
+    <span className="shrink-0 inline-flex items-center gap-1.5 rounded-full bg-slate-100 px-2 py-0.5 text-xs font-semibold text-slate-500">
+      <span className="h-1.5 w-1.5 rounded-full bg-slate-400" />
+      Not available
+    </span>
+  );
+}
+
+function EmptyState({ query, onClear }) {
+  return (
+    <div className="rounded-xl border-2 border-dashed border-slate-300 bg-white px-6 py-12 text-center">
+      <SearchIcon className="w-10 h-10 mx-auto text-slate-300" />
+      <p className="mt-4 font-bold text-slate-900">No products match “{query}”</p>
+      <p className="mt-1 text-sm text-slate-500">
+        We stock more than what&apos;s listed here. Ask us and we&apos;ll check for you.
+      </p>
+      <div className="mt-6 flex flex-col sm:flex-row gap-3 justify-center">
+        <a
+          href={generalEnquiry()}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="inline-flex items-center justify-center gap-2 h-10 px-5 rounded-lg bg-[#25D366] text-white text-sm font-bold hover:bg-[#1ebe5d]"
+        >
+          <WhatsAppIcon className="w-4 h-4" />
+          Ask on WhatsApp
+        </a>
+        <button
+          type="button"
+          onClick={onClear}
+          className="h-10 px-5 rounded-lg border border-slate-300 text-sm font-semibold text-slate-700 hover:bg-slate-50"
+        >
+          Clear search
+        </button>
+      </div>
+    </div>
   );
 }

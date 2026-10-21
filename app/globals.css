@@ -6,9 +6,10 @@
   --font-sans: var(--font-inter), "Inter", ui-sans-serif, system-ui, sans-serif;
 }
 
-/* Smooth scrolling */
+/* Smooth scrolling; offset anchors so the sticky header doesn't cover them */
 html {
   scroll-behavior: smooth;
+  scroll-padding-top: 5rem;
 }
 
 body {
@@ -17,9 +18,16 @@ body {
   font-family: var(--font-sans);
 }
 
-/* Button press animation */
-@keyframes button-press {
-  0% { transform: scale(1); }
-  50% { transform: scale(0.97); }
-  100% { transform: scale(1); }
+/* Hide scrollbars on horizontally scrolling chip rows (still scrollable) */
+@utility scrollbar-hide {
+  scrollbar-width: none;
+  &::-webkit-scrollbar {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
 }
