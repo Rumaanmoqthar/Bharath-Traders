@@ -3,6 +3,26 @@
 > Read this first when picking the project up on a new machine.
 > Last updated: 22 Oct 2026
 
+## ▶ Resume here (next session)
+
+**Where we stopped:** collecting shop info. Part A and Part B (Delivery, Payment & credit) are done. **Next: Part B · Pricing policy.** Ask these:
+
+1. How often do prices change? (cement daily/weekly · steel daily/weekly · pipes monthly · others rarely)
+2. Who decides and updates the "price starts from" rates? (Owner / staff / Rumaan)
+3. Bulk or contractor discount rule (e.g. "50+ bags = ₹10 less per bag"), or keep it as "ask us"?
+4. Are prices inclusive of GST? (inclusive / exclusive / depends)
+5. Show "GST extra" or the GST % on the website? (yes / no)
+6. Is the banner offer "Free branded T-shirt & cap on bills above ₹50,000" still running?
+
+Then: Part B · After-sales → Part C → D (products) → E → F.
+
+**Open questions from earlier answers:**
+- Long-distance deliveries are only for ₹1 lakh+ orders. What distance counts as "long" (25 km? 50 km?). Not on the site until defined.
+- ₹1 lakh+ bills: free delivery up to 25 km or 50 km? (internal rule, not published)
+- Delivery-area spellings: "Bannavara" (which one?) and "Mariyanagara" (not verified).
+
+**Uncommitted personal data:** phone numbers, email, GSTIN and the exact free-delivery limits live only in `Shop_Info_Answers.md` (`~/Desktop/BharathTradersWorkFiles/`). Copy that folder to the new machine.
+
 ## 1. Goal
 
 Build a website for **Bharath Traders**, a cement, steel and hardware dealer in Konanur (Hassan district, Karnataka), plus an **owner dashboard**.
@@ -56,6 +76,8 @@ Note: `AGENTS.md` warns that Next.js 16 has breaking changes. Check `node_module
   - Product cards with an **Available / Not available** badge and no prices.
   - Hidden scrollbars, accessible labels, no horizontal scroll at 375px.
 - **Footer:** hours, phone, directions, WhatsApp.
+- **Terms section** (`app/components/Terms.js`): delivery, payment, booking, checking goods, cancellation and refunds, prices. The wording lives in `lib/terms.js`, agreed with the owner; keep it exact.
+- Real shop hours and Google Maps link in `lib/shop.js`.
 - **Shared icons:** `app/components/Icons.js`, including an icon per category used as the image fallback.
 - `.claude/launch.json` lets Claude Code's preview start the dev server.
 
@@ -69,9 +91,9 @@ Collected using `Bharath_Traders_Information_Collection_Form.pdf`. The full answ
 | A · Timings | ✅ Done: Mon–Sat 8:00 AM – 7:30 PM, Sunday closed, open through lunch (staff rotate), closed on major festivals |
 | A · About the shop | ✅ Done: founder story drafted (owner to approve), USPs, customers, languages, delivery towns |
 | A · Online presence | ✅ Done: no social pages, logo or domain yet (all to be created) |
-| B · Delivery | ⏳ **Next**: deliver?, vehicles, free-delivery rule, charges, same-day, minimum order |
-| B · Payment & credit | ⬜ To ask |
-| B · Pricing policy | ⬜ To ask |
+| B · Delivery | ✅ Done: published as the **Delivery terms** section (exact thresholds kept off the site on purpose) |
+| B · Payment & credit | ✅ Done: published in the **Terms** section (`lib/terms.js`) |
+| B · Pricing policy | ⏳ **Next** (2-day price hold already decided) |
 | B · After-sales | ⬜ To ask |
 | C · Website requirements | ⬜ To ask (partly answered by the meeting above) |
 | D · Product details (20 category sheets) | ⬜ To ask |
@@ -151,7 +173,7 @@ Legend: ✅ done · 🟡 partly done · ⬜ not started · ✏️ changed by the
 
 ## 7. Next steps (in order)
 
-1. Finish collecting info: **Part B · Delivery** → rest of Part B → C → D (products) → E → F.
+1. Finish collecting info: **Part B · Pricing policy** → After-sales → C → D (products) → E → F.
 2. Put the real details into `lib/shop.js` (WhatsApp, phone, maps link, hours, delivery rules).
 3. Add About, Achievements, Contact + map and floating WhatsApp sections (Phase 1).
 4. Logo, social pages and domain: owner to arrange.

@@ -2,8 +2,7 @@ import { formatRupees } from "@/lib/format";
 import { TruckIcon, GiftIcon } from "./Icons";
 
 export default function AnnouncementBanner({
-  minDeliveryAmount = 5000,
-  deliveryRadiusKm = 10,
+  sameDayCutoff = "12 noon",
   bulkRewardAmount = 50000,
   bulkRewardGift = "Free branded T-shirt & cap",
 }) {
@@ -13,7 +12,8 @@ export default function AnnouncementBanner({
         <p className="flex items-center gap-2">
           <TruckIcon className="w-4 h-4 shrink-0" />
           <span>
-            <strong className="font-extrabold">Free delivery</strong> above {formatRupees(minDeliveryAmount)} within {deliveryRadiusKm} km
+            <strong className="font-extrabold">Free delivery</strong> on qualifying cement &amp; steel orders · Same-day on most orders before {sameDayCutoff}{" "}
+            <a href="#terms" className="underline underline-offset-2 hover:text-blue-100">See terms</a>
           </span>
         </p>
         <p className="flex items-center gap-2">
