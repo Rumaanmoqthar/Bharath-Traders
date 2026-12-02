@@ -1,9 +1,32 @@
 @import "tailwindcss";
 
 @theme inline {
-  --color-background: #ffffff;
-  --color-foreground: #0f172a;
+  --color-background: #fbf7f0;
+  --color-foreground: #2e1f17;
   --font-sans: var(--font-inter), "Inter", ui-sans-serif, system-ui, sans-serif;
+  --font-display: var(--font-cormorant), "Cormorant Garamond", Georgia, serif;
+}
+
+/* Brand palette: mocha brown, champagne gold, burnt amber */
+@theme {
+  --color-mocha-950: #1c130e;
+  --color-mocha-900: #2e1f17;
+  --color-mocha-800: #3e2a1f;
+  --color-mocha-700: #57402f;
+  --color-mocha-600: #6f5440;
+  --color-mocha-500: #8b7059;
+
+  --color-champagne-50: #fbf7f0;
+  --color-champagne-100: #f5ecdd;
+  --color-champagne-200: #eadbc2;
+  --color-champagne-300: #dcc59f;
+  --color-champagne-400: #c9a96e;
+  --color-champagne-500: #b08d57;
+
+  --color-ember-400: #e08a3c;
+  --color-ember-500: #c8641e;
+  --color-ember-600: #a9521a;
+  --color-ember-700: #8a4115;
 }
 
 /* Smooth scrolling; offset anchors so the sticky header doesn't cover them */
@@ -24,6 +47,27 @@ body {
   &::-webkit-scrollbar {
     display: none;
   }
+}
+
+/* Small spaced-out capitals used for labels */
+@utility eyebrow {
+  font-size: 0.7rem;
+  font-weight: 600;
+  letter-spacing: 0.28em;
+  text-transform: uppercase;
+}
+
+/* Warm light falling across dark mocha */
+@utility bg-sunbeam {
+  background:
+    radial-gradient(ellipse 60% 80% at 85% 0%, rgb(224 138 60 / 0.35), transparent 60%),
+    radial-gradient(ellipse 40% 60% at 70% 20%, rgb(201 169 110 / 0.25), transparent 70%),
+    linear-gradient(160deg, #3e2a1f 0%, #2e1f17 55%, #1c130e 100%);
+}
+
+dialog::backdrop {
+  background: rgb(28 19 14 / 0.7);
+  backdrop-filter: blur(2px);
 }
 
 @media (prefers-reduced-motion: reduce) {
